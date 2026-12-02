@@ -25,6 +25,8 @@ import { YPlate } from '../plate';
 
 import './YSnackbar.scss';
 
+const snackbarEnterOffset = 40;
+
 function snackbarTransform(transform: string | null, translateY: string) {
   const baseTransform = (transform ?? '')
     .replace(/\bnone\b|\btranslateY\([^)]*\)/g, '')
@@ -43,7 +45,10 @@ const defaultSnackbarTransition = {
       el.setAttribute('data-direction', direction);
       el.style.setProperty(
         'transform',
-        snackbarTransform(cache, `${direction === 'top' ? '-' : ''}40px`),
+        snackbarTransform(
+          cache,
+          `${direction === 'top' ? '-' : ''}${snackbarEnterOffset}px`,
+        ),
       );
     }
   },
@@ -60,7 +65,7 @@ const defaultSnackbarTransition = {
         {
           transform: snackbarTransform(
             cache,
-            `${direction === 'top' ? '-' : ''}40px`,
+            `${direction === 'top' ? '-' : ''}${snackbarEnterOffset}px`,
           ),
         },
         {
@@ -163,6 +168,7 @@ export const YSnackbar = defineComponent({
       const ret = {
         [x === 'center' ? 'left' : x]: x === 'center' ? `50%` : 0,
         [y]: 0,
+        '--y-snackbar-leave-offset': `${props.position.includes('top') ? '-' : ''}${snackbarEnterOffset / 4}px`,
       } as any;
       if (x === 'center') {
         ret.transform = 'translateX(-50%)';

@@ -4,6 +4,8 @@ import { mergeProps, ref, shallowRef } from 'vue';
 const noBaseMenu = shallowRef(false);
 const showDialog = shallowRef(false);
 const openDrawer = shallowRef(false);
+const topSnackbar = shallowRef(false);
+const bottomSnackbar = shallowRef(false);
 const progress0 = ref(40);
 const progress0Reverse = shallowRef(false);
 const defaultSelectV = ref([]);
@@ -435,6 +437,34 @@ function onClickOpenDrawer() {
                 style="max-width: 140px"
               ></y-select>
             </div>
+          </y-card-body>
+        </y-card>
+      </section>
+      <section class="pt-6">
+        <y-card>
+          <y-card-header>SNACKBAR</y-card-header>
+          <y-card-body>
+            <div class="d-flex flex-wrap gap-2">
+              <y-button @click="topSnackbar = true">상단 스낵바</y-button>
+              <y-button @click="bottomSnackbar = true">하단 스낵바</y-button>
+            </div>
+            <p class="mt-2">
+              스낵바는 3초 후 자동으로 닫히며, 클릭하면 바로 닫힙니다.
+            </p>
+            <y-snackbar
+              v-model="topSnackbar"
+              position="top center"
+              :duration="3000"
+            >
+              상단 스낵바입니다.
+            </y-snackbar>
+            <y-snackbar
+              v-model="bottomSnackbar"
+              position="bottom center"
+              :duration="3000"
+            >
+              하단 스낵바입니다.
+            </y-snackbar>
           </y-card-body>
         </y-card>
       </section>
