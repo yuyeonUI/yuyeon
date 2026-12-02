@@ -1,4 +1,12 @@
-import { computed, type PropType, ref, toRef, watch, withModifiers } from 'vue';
+import {
+  computed,
+  type PropType,
+  ref,
+  type SlotsType,
+  toRef,
+  watch,
+  withModifiers,
+} from 'vue';
 
 import { useModelDuplex } from '@/composables/communication';
 import { useRender } from '@/composables/component';
@@ -16,6 +24,8 @@ import { pressYLayerProps, YLayer } from '../layer';
 import { YPlate } from '../plate';
 
 import './YSnackbar.scss';
+
+const snackbarEnterOffset = 40;
 
 function snackbarTransform(transform: string | null, translateY: string) {
   const baseTransform = (transform ?? '')
@@ -35,7 +45,10 @@ const defaultSnackbarTransition = {
       el.setAttribute('data-direction', direction);
       el.style.setProperty(
         'transform',
-        snackbarTransform(cache, `${direction === 'top' ? '-' : ''}40px`),
+        snackbarTransform(
+          cache,
+          `${direction === 'top' ? '-' : ''}${snackbarEnterOffset}px`,
+        ),
       );
     }
   },
@@ -52,7 +65,7 @@ const defaultSnackbarTransition = {
         {
           transform: snackbarTransform(
             cache,
-            `${direction === 'top' ? '-' : ''}40px`,
+            `${direction === 'top' ? '-' : ''}${snackbarEnterOffset}px`,
           ),
         },
         {
@@ -111,6 +124,9 @@ export const pressYSnackbarPropsOptions = propsFactory(
 
 export const YSnackbar = defineComponent({
   name: 'YSnackbar',
+  slots: Object as SlotsType<{
+    default: any;
+  }>,
   components: { YPlate, YLayer },
   emits: ['update:modelValue', 'click'],
   props: {
@@ -152,6 +168,7 @@ export const YSnackbar = defineComponent({
       const ret = {
         [x === 'center' ? 'left' : x]: x === 'center' ? `50%` : 0,
         [y]: 0,
+        '--y-snackbar-leave-offset': `${props.position.includes('top') ? '-' : ''}${snackbarEnterOffset / 4}px`,
       } as any;
       if (x === 'center') {
         ret.transform = 'translateX(-50%)';
