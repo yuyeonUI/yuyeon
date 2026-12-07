@@ -24,6 +24,18 @@ Keep installing Yuyeon with `app.use(init())` from `yuyeon`. The Vite plugin use
 
 For `<component :is="...">`, import the component and pass it as a value, or register it explicitly with `init({ components })` if `:is` uses a name. Outside Vite, the `yuyeon` entry continues to register the full component set by default.
 
+### Auto imports in compiled dependencies
+
+If an ESM package was built with Yuyeon components resolved at runtime, list its package name in `autoImport.include`:
+
+```ts
+yuyeon({
+  autoImport: { include: ['@example/ui-kit'] },
+});
+```
+
+The plugin converts that package's compiled Vue component lookups into individual imports and excludes the package from Vite's development pre-bundling so the transform can run.
+
 ## Customize shared Sass variables
 
 Pass overrides to `styles.variables` in `vite.config.ts`:
