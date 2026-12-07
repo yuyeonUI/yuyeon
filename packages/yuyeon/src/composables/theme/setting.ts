@@ -56,7 +56,7 @@ export const defaultThemesValues: any = {
     variables: {
       'outline-opacity': 0.14,
       'base-shadow-opacity': 0.14,
-      'base-font': '#141414',
+      'base-text-color': '#141414',
     },
   },
   dark: {
@@ -90,7 +90,7 @@ export const defaultThemesValues: any = {
     variables: {
       'outline-opacity': 0.14,
       'base-shadow-opacity': 0.14,
-      'base-font': '#f5f5f5',
+      'base-text-color': '#f5f5f5',
     },
   },
 };

@@ -1,4 +1,4 @@
-$side-padding: 16px !default;
+@forward './variables';
 
 .y-divide-panel {
   position: relative;
@@ -13,7 +13,6 @@ $side-padding: 16px !default;
     height: 8px;
     cursor: ns-resize;
     z-index: 1;
-    //margin: 0 (-1 * $side-padding);
 
     &-line {
       position: absolute;

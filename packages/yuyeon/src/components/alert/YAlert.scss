@@ -1,6 +1,8 @@
+@use './variables';
+
 .y-alert {
-  --y-alert-text-color: var(--y-theme-base-font);
-  --y-alert-surface-color: var(--y-theme-base-font);
+  --y-alert-text-color: var(--y-theme-base-text-color);
+  --y-alert-surface-color: var(--y-theme-base-text-color);
   --y-alert-surface-opacity: var(--y-theme-outline-opacity);
   --y-alert-outline-color: var(--y-theme-outline);
 
@@ -61,8 +63,6 @@
     }
   }
 
-  $semantics: ('info', 'success', 'warning', 'error');
-
   @mixin defineSemantic($name) {
     &--#{$name} {
       --y-alert-text-color: var(--y-theme-#{$name});
@@ -71,7 +71,7 @@
     }
   }
 
-  @each $name in $semantics {
+  @each $name in variables.$semantics {
     @include defineSemantic($name);
   }
 }
