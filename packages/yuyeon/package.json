@@ -1,6 +1,6 @@
 {
   "name": "yuyeon",
-  "version": "0.4.1",
+  "version": "0.4.2-beta.2",
   "keywords": [
     "UI Library",
     "Vue"
@@ -23,6 +23,14 @@
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./core": {
+      "types": "./types/core.d.ts",
+      "default": "./lib/core.js"
+    },
+    "./vite": {
+      "types": "./types/vite.d.ts",
+      "default": "./lib/vite.js"
+    },
     "./styles/*": "./lib/styles/*",
     "./locales": {
       "types": "./types/locales/index.d.ts",
@@ -36,8 +44,8 @@
       "module": "./lib/components/index.js"
     },
     "./components/*": {
-      "module": "./lib/components/*/*.js",
-      "types": "./types/components/*/*.d.ts"
+      "types": "./types/components/*.d.ts",
+      "default": "./lib/components/*.js"
     },
     "./directives": {
       "types": "./types/directives/index.d.ts",

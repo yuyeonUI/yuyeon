@@ -11,4 +11,4 @@ $space-list: () !default;
   }
 }
 
-$basic-transition-timing-function: cubic-bezier(0.23, 0.3, 0.07, 0.97);
+$basic-transition-timing-function: cubic-bezier(0.23, 0.3, 0.07, 0.97) !default;

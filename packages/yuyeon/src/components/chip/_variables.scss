@@ -1,3 +1,3 @@
 @use '../../styles/variables' as shared;
 
-$chip-border-radius: shared.$border-radius-root;
+$chip-border-radius: shared.$border-radius-root !default;

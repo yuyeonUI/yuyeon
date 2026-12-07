@@ -2,7 +2,7 @@
 import PrevSvg from "@/assets/prev.svg";
 import VueSvgRaw from '@/assets/vue.svg?raw';
 import { ref } from "vue";
-import { YIconPageControl } from "yuyeon/components";
+import { YIconPageControl } from "yuyeon/components/icons/YIconPageControl";
 // import { useDate } from "yuyeon/composables";
 
 // const dateUtil = useDate();

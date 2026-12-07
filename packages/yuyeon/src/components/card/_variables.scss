@@ -1,4 +1,4 @@
 @use '../../styles/variables' as shared;
 
 $card__border-radius: shared.$border-radius-root !default;
-$card__padding: 24px;
+$card__padding: 24px !default;

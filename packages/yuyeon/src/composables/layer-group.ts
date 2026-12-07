@@ -11,7 +11,7 @@ import {
   watch,
 } from 'vue';
 
-import { useYuyeon } from '@/index';
+import { useYuyeon } from '@/core';
 
 export const Y_LAYER_GROUP_CLASS_NAME = 'y-layer-group';
 
