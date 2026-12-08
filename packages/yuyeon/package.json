@@ -18,6 +18,17 @@
     "types/"
   ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss",
+    "**/*.sass",
+    "**/*.vue",
+    "./lib/index.js",
+    "./lib/core.js",
+    "./lib/directives/index.js",
+    "./lib/directives/plate-wave/index.js",
+    "./dist/**"
+  ],
   "exports": {
     ".": {
       "types": "./types/index.d.ts",

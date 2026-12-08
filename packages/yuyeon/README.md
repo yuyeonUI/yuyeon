@@ -36,6 +36,25 @@ yuyeon({
 
 The plugin converts that package's compiled Vue component lookups into individual imports and excludes the package from Vite's development pre-bundling so the transform can run.
 
+> [!WARNING]
+> In development, Vite can serve nested CommonJS dependencies of an included package without converting them to ES modules. This can stop the app from loading with errors such as `does not provide an export named 'default'`.
+
+Add the affected CommonJS entry point to Vite's `optimizeDeps.include`. The `parent-package > dependency` syntax selects the copy used by the included package. [Vite dependency optimization options](https://vite.dev/config/dep-optimization-options#optimizedeps-exclude)
+
+```ts
+export default defineConfig({
+  plugins: [
+    vue(),
+    yuyeon({ autoImport: { include: ['@example/ui-kit'] } }),
+  ],
+  optimizeDeps: {
+    include: ['lodash/groupBy'],
+  },
+});
+```
+
+Restart Vite with `--force` if it still serves the cached dependency.
+
 ## Customize shared Sass variables
 
 Pass overrides to `styles.variables` in `vite.config.ts`:
