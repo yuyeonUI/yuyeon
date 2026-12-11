@@ -282,6 +282,7 @@ export const YCombobox = defineComponent({
       search: searchText,
       searchLoading: computed(() => !!props.searchLoading),
       activeOffset: computed(() => props.activeOffset),
+      scrollActiveItemOnKeyboardOnly: true,
       loadMore: {
         enabled: computed(() => !!props.hasMore),
         request: () => emit('load-more'),
@@ -294,9 +295,15 @@ export const YCombobox = defineComponent({
       preserveFocusOnItemMousedown: true,
     });
 
-    const { menuRef, baseEl, onBlur, renderMenu, virtualFocus } = selectMenu;
-    const { activeIndex, activeItem, openOrMoveActiveItem, resetActiveItem } =
-      virtualFocus;
+    const {
+      menuRef,
+      baseEl,
+      onBlur,
+      navigateWithKeyboard,
+      renderMenu,
+      virtualFocus,
+    } = selectMenu;
+    const { activeIndex, activeItem, resetActiveItem } = virtualFocus;
 
     function selectItem(item: ListItem, event?: Event) {
       resetActiveItem();
@@ -423,14 +430,9 @@ export const YCombobox = defineComponent({
         }
         return;
       }
-      if (event.key === 'ArrowDown') {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
-        openOrMoveActiveItem(1);
-        return;
-      }
-      if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        openOrMoveActiveItem(-1);
+        navigateWithKeyboard(event.key === 'ArrowDown' ? 1 : -1);
         return;
       }
       if (event.key === 'Escape' && opened.value) {

@@ -2,8 +2,8 @@ import {
   type ComponentPublicInstance,
   computed,
   type PropType,
-  shallowRef,
   type SlotsType,
+  shallowRef,
 } from 'vue';
 
 import { useModelDuplex } from '@/composables/communication';
@@ -291,8 +291,8 @@ export const YPagination = defineComponent({
               disabled: !!props.disabled || +props.length < 2,
               color: active ? props.activeColor : props.color,
               variant: active
-                ? props.activeButtonVariant ?? props.activeButtonVariation
-                : props.buttonVariant ?? props.buttonVariation,
+                ? (props.activeButtonVariant ?? props.activeButtonVariation)
+                : (props.buttonVariant ?? props.buttonVariation),
               onClick: (e: MouseEvent) => changePage(e, item),
             },
           };

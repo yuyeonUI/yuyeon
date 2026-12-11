@@ -33,6 +33,7 @@ type UseSelectMenuOptions = {
   search?: Readonly<Ref<string>>;
   searchLoading?: { value: boolean };
   activeOffset?: { value: number };
+  scrollActiveItemOnKeyboardOnly?: boolean;
   loadMore?: {
     enabled: Readonly<Ref<boolean>>;
     request: () => void;
@@ -201,28 +202,47 @@ export function useSelectMenu(
     }
   }
 
-  watch(opened, (isOpened) => {
-    if (isOpened) {
-      nextTick(scrollToActiveItem);
+  function navigateWithKeyboard(direction: 1 | -1) {
+    const previousItem = activeItem.value;
+    virtualFocus.openOrMoveActiveItem(direction);
+    const item = activeItem.value;
+    if (
+      options.scrollActiveItemOnKeyboardOnly &&
+      item &&
+      item !== previousItem
+    ) {
+      nextTick(() => {
+        if (opened.value && activeItem.value === item) {
+          scrollToActiveItem();
+        }
+      });
     }
-  });
+  }
+
+  if (!options.scrollActiveItemOnKeyboardOnly) {
+    watch(opened, (isOpened) => {
+      if (isOpened) {
+        nextTick(scrollToActiveItem);
+      }
+    });
+
+    watch(
+      () => options.activeOffset?.value,
+      () => nextTick(scrollToActiveItem),
+    );
+  }
 
   watch(
     [search ? activeOptionId : activeItem, () => search?.value],
     ([, query], [, previousQuery]) => {
-      if (query === previousQuery) {
-        scrollToActiveItem();
-      } else {
+      if (query !== previousQuery) {
         const card = getHtmlElement(cardRef.value);
         if (card) card.scrollTop = 0;
+      } else if (!options.scrollActiveItemOnKeyboardOnly) {
+        scrollToActiveItem();
       }
     },
     { flush: 'post' },
-  );
-
-  watch(
-    () => options.activeOffset?.value,
-    () => nextTick(scrollToActiveItem),
   );
 
   function renderList() {
@@ -351,6 +371,7 @@ export function useSelectMenu(
     menuRef,
     baseEl,
     onBlur,
+    navigateWithKeyboard,
     renderMenu,
     virtualFocus,
   };
