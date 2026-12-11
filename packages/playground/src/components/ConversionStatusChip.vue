@@ -14,7 +14,7 @@ const text = computed(() => {
 });
 
 const color = computed(() => {
-  return MAIN_PALETTE["chip-gray"];
+  return MAIN_PALETTE["basic-gray-400"];
 });
 </script>
 

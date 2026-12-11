@@ -10,7 +10,9 @@ export function useSelectItems(
   emit: (event: 'change', ...args: any[]) => void,
   options: { allowUnmatchedSelection?: boolean } = {},
 ) {
-  const { items, toRefineItems, toEmitItems } = useItems(props);
+  const compareValues = (optionValue: any, selectedValue: any): boolean =>
+    props.itemComparator(optionValue, selectedValue);
+  const { items, toRefineItems, toEmitItems } = useItems(props, compareValues);
 
   function isNonSelectableItem(item: ListItem) {
     return item.raw?.type === 'header' || item.raw?.type === 'divider';
@@ -32,15 +34,16 @@ export function useSelectItems(
   const selections = computed<ListItem[]>(() => {
     const ret: ListItem[] = [];
     for (const value of model.value) {
-      const found = items.value.find((item) => {
-        return (
-          !isNonSelectableItem(item) &&
-          props.itemComparator(item.value, value.value)
-        );
-      });
+      const found = items.value.find(
+        (item) =>
+          !isNonSelectableItem(item) && compareValues(item.value, value.value),
+      );
       if (found) {
         ret.push(found);
-      } else if (options.allowUnmatchedSelection && !isNonSelectableItem(value)) {
+      } else if (
+        options.allowUnmatchedSelection &&
+        !isNonSelectableItem(value)
+      ) {
         ret.push(value);
       }
     }
@@ -51,10 +54,14 @@ export function useSelectItems(
     return selections.value.map((selection) => selection?.props?.value);
   });
 
+  function findSelectedIndex(item: ListItem) {
+    return model.value.findIndex((selection: ListItem) =>
+      compareValues(item.value, selection.value),
+    );
+  }
+
   function isSelected(item: ListItem) {
-    return !!selections.value.find((selectedItem) => {
-      return selectedItem?.value === item.value;
-    });
+    return !isNonSelectableItem(item) && findSelectedIndex(item) !== -1;
   }
 
   function select(item: ListItem, event?: Event) {
@@ -62,9 +69,7 @@ export function useSelectItems(
 
     let value: ListItem[];
     if (props.multiple) {
-      const index = selections.value.findIndex((selectedItem) => {
-        return selectedItem.value === item.value;
-      });
+      const index = findSelectedIndex(item);
       if (index === -1) {
         value = [...model.value, item];
       } else {

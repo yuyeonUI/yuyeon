@@ -1,32 +1,46 @@
-import { computed, nextTick, ref, vShow, watch, withDirectives } from 'vue';
+import {
+  computed,
+  nextTick,
+  type Ref,
+  ref,
+  vShow,
+  watch,
+  withDirectives,
+} from 'vue';
 
 import { YCard } from '@/components/card';
 import { YDivider } from '@/components/divider';
 import { YList, YListGroupHeader, YListItem } from '@/components/list';
 import { YMenu } from '@/components/menu';
 import { YProgressBar } from '@/components/progress-bar';
-import { useModelDuplex } from '@/composables/communication';
 import { useI18n } from '@/composables/i18n';
 import type { ListItem } from '@/composables/list-items';
+import { useVirtualFocus } from '@/composables/virtual-focus';
 import { getHtmlElement } from '@/util/component';
+import Environments from '@/util/environments';
 import { getScrollParent } from '@/util/scroll';
 
 type SelectSlots = Record<string, any>;
 
 type UseSelectMenuOptions = {
-  items: { value: ListItem[] };
-  selections: { value: ListItem[] };
-  opened?: { value: boolean };
-  visibleItems?: { value: ListItem[] };
-  focusedItem?: { value: ListItem | null };
+  items: Readonly<Ref<ListItem[]>>;
+  selections: Readonly<Ref<ListItem[]>>;
+  opened: Ref<boolean>;
+  inputRef: Ref<any>;
+  idPrefix: string;
+  autocomplete: () => 'none' | 'list';
+  visibleItems?: Readonly<Ref<ListItem[]>>;
+  search?: Readonly<Ref<string>>;
   searchLoading?: { value: boolean };
   activeOffset?: { value: number };
+  loadMore?: {
+    enabled: Readonly<Ref<boolean>>;
+    request: () => void;
+  };
   isSelected: (item: ListItem) => boolean;
   isNonSelectableItem: (item: ListItem) => boolean;
   select: (item: ListItem, event?: Event) => void;
   contentClass?: string;
-  listId?: string;
-  getItemId?: (item: ListItem, index: number) => string;
   openOnClickBase?: boolean;
   preserveFocusOnItemMousedown?: boolean;
 };
@@ -38,8 +52,29 @@ export function useSelectMenu(
 ) {
   const menuRef = ref<InstanceType<typeof YMenu>>();
   const listRef = ref<InstanceType<typeof YList>>();
-  const opened = options.opened ?? useModelDuplex(props, 'opened');
+  const cardRef = ref<InstanceType<typeof YCard>>();
+  const listEndRef = ref<HTMLElement>();
+  const { opened, search, loadMore } = options;
+  const visibleItems = options.visibleItems ?? options.items;
   const { t } = useI18n();
+
+  const virtualFocus = useVirtualFocus({
+    items: visibleItems,
+    opened,
+    inputRef: options.inputRef,
+    isNonSelectableItem: options.isNonSelectableItem,
+    idPrefix: options.idPrefix,
+    hasCustomMenu: !!slots.menu,
+    autocomplete: options.autocomplete,
+    preserveOnAppend: search
+      ? {
+          query: search,
+          isSameItem: (previous, item) =>
+            props.itemComparator(item.value, previous.value),
+        }
+      : undefined,
+  });
+  const { activeItem, activeOptionId, listId } = virtualFocus;
 
   const extraMenuProps = computed(() => ({
     ...props.menuProps,
@@ -54,9 +89,65 @@ export function useSelectMenu(
   }));
 
   const baseEl = computed(() => menuRef.value?.baseEl);
+  const canLoadMore = computed(
+    () =>
+      opened.value && loadMore?.enabled.value && !extraMenuProps.value.disabled,
+  );
 
-  function isSelected(item: ListItem) {
-    return options.isSelected(item);
+  if (loadMore && Environments.canUseIntersectionObserver) {
+    let requested = false;
+    watch(
+      [
+        listEndRef,
+        () => options.items.value.length,
+        () => search?.value,
+        () => options.searchLoading?.value,
+      ],
+      (
+        [end, count, search, loading],
+        [previousEnd, previousCount, previousSearch],
+        onCleanup,
+      ) => {
+        if (
+          end !== previousEnd ||
+          count !== previousCount ||
+          search !== previousSearch
+        ) {
+          requested = false;
+        }
+
+        const root = end?.parentElement;
+        if (!end || !root || loading) return;
+
+        let observing = true;
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (
+              !observing ||
+              !canLoadMore.value ||
+              options.searchLoading?.value
+            ) {
+              return;
+            }
+
+            if (!entry?.isIntersecting) {
+              requested = false;
+            } else if (!requested) {
+              requested = true;
+              loadMore.request();
+            }
+          },
+          { root },
+        );
+
+        observer.observe(end);
+        onCleanup(() => {
+          observing = false;
+          observer.disconnect();
+        });
+      },
+      { flush: 'post' },
+    );
   }
 
   function onClickItem(item: ListItem, event: MouseEvent) {
@@ -82,10 +173,7 @@ export function useSelectMenu(
   }
 
   function scrollToActiveItem() {
-    if (
-      options.selections.value.length === 0 &&
-      !options.focusedItem?.value
-    ) {
+    if (options.selections.value.length === 0 && !activeItem.value) {
       return;
     }
     const listEl = getHtmlElement(listRef.value);
@@ -120,8 +208,16 @@ export function useSelectMenu(
   });
 
   watch(
-    () => options.focusedItem?.value,
-    () => nextTick(scrollToActiveItem),
+    [search ? activeOptionId : activeItem, () => search?.value],
+    ([, query], [, previousQuery]) => {
+      if (query === previousQuery) {
+        scrollToActiveItem();
+      } else {
+        const card = getHtmlElement(cardRef.value);
+        if (card) card.scrollTop = 0;
+      }
+    },
+    { flush: 'post' },
   );
 
   watch(
@@ -130,13 +226,9 @@ export function useSelectMenu(
   );
 
   function renderList() {
-    const items = options.visibleItems?.value ?? options.items.value;
     return (
-      <YList
-        ref={listRef}
-        {...(options.listId ? { id: options.listId } : {})}
-      >
-        {items.map((item, index) => {
+      <YList ref={listRef} {...(listId ? { id: listId } : {})}>
+        {visibleItems.value.map((item, index) => {
           if (item.raw?.type === 'divider') {
             return withDirectives(<YDivider />, [[vShow, !item.hide]]);
           }
@@ -147,15 +239,15 @@ export function useSelectMenu(
             );
           }
 
+          const selected = options.isSelected(item);
+          const focused = activeItem.value === item;
           const itemProps = {
             item: item.raw,
             internalItem: item,
             value: item.value,
             text: item.text,
-            selected: isSelected(item),
-            ...(options.focusedItem
-              ? { focused: options.focusedItem.value === item }
-              : {}),
+            selected,
+            focused,
             select: (event?: Event) => options.select(item, event),
           };
 
@@ -168,18 +260,14 @@ export function useSelectMenu(
                   ? (event: MouseEvent) => event.preventDefault()
                   : undefined
               }
-              id={options.getItemId?.(item, index)}
-              role={options.getItemId ? 'option' : undefined}
-              aria-selected={
-                options.getItemId ? isSelected(item) : undefined
-              }
+              id={listId ? `${listId}-${index}` : undefined}
+              role={listId ? 'option' : undefined}
+              aria-selected={listId ? selected : undefined}
               class={[
                 {
-                  'y-list-item--active': isSelected(item),
-                  'y-list-item--focused':
-                    options.focusedItem?.value === item,
-                  'y-combobox__item--focused':
-                    options.focusedItem?.value === item,
+                  'y-list-item--active': selected,
+                  'y-list-item--focused': focused,
+                  'y-combobox__item--focused': focused,
                 },
               ]}
               disabled={item.disabled}
@@ -202,10 +290,12 @@ export function useSelectMenu(
   }
 
   function renderMenu() {
-    const items = options.visibleItems?.value ?? options.items.value;
     const contentClass = options.contentClass ?? 'y-select__content';
     const searchLoading = () =>
       options.searchLoading?.value ? <YProgressBar indeterminate /> : undefined;
+    // Loading a page should leave the rows above it in place.
+    const hasItems = visibleItems.value.length > 0;
+    const loadingAtEnd = loadMore?.enabled.value && hasItems;
 
     return (
       <YMenu
@@ -231,17 +321,25 @@ export function useSelectMenu(
                 </>
               )
             : () => (
-                <YCard>
-                  {searchLoading()}
+                <YCard ref={cardRef}>
+                  {!loadingAtEnd && searchLoading()}
                   {slots['menu-prepend']?.()}
-                  {items.length > 0 ? (
+                  {hasItems ? (
                     renderList()
                   ) : (
                     <div class="y-select__no-options">
                       {t('$yuyeon.noItems')}
                     </div>
                   )}
+                  {loadingAtEnd && searchLoading()}
                   {slots['menu-append']?.()}
+                  {canLoadMore.value && (
+                    <div
+                      ref={listEndRef}
+                      aria-hidden="true"
+                      style={{ height: '1px' }}
+                    />
+                  )}
                 </YCard>
               ),
         }}
@@ -251,11 +349,9 @@ export function useSelectMenu(
 
   return {
     menuRef,
-    listRef,
-    opened,
     baseEl,
-    extraMenuProps,
     onBlur,
     renderMenu,
+    virtualFocus,
   };
 }
