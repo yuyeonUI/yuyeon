@@ -320,6 +320,10 @@ export const YCombobox = defineComponent({
       }
     }
 
+    function focus() {
+      fieldInputRef.value?.focus();
+    }
+
     function onFocus() {
       if (props.disabled) return;
       focused.value = true;
@@ -340,7 +344,7 @@ export const YCombobox = defineComponent({
     function onClick() {
       if (!props.disabled) {
         if (props.multiple) {
-          (fieldInputRef.value as any)?.focus?.();
+          focus();
         }
         opened.value = true;
       }
@@ -354,7 +358,7 @@ export const YCombobox = defineComponent({
     }
 
     function onClear(event?: Event) {
-      (fieldInputRef.value as any)?.focus?.();
+      focus();
       focused.value = true;
       searchDirty.value = true;
       lastSyncedSearch.value = null;
@@ -382,7 +386,7 @@ export const YCombobox = defineComponent({
       model.value = value;
       resetActiveItem();
       emit('change', setOut(value), event, fieldInputRef.value);
-      (fieldInputRef.value as any)?.focus?.();
+      focus();
     }
 
     function onInput(event: Event) {
@@ -621,6 +625,7 @@ export const YCombobox = defineComponent({
     });
 
     expose({
+      focus,
       fieldInputRef,
       focused,
       baseEl,
@@ -631,6 +636,7 @@ export const YCombobox = defineComponent({
     });
 
     return {
+      focus,
       fieldInputRef,
       model,
       selections,
