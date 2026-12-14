@@ -348,7 +348,9 @@ export function useSelectMenu(
                     renderList()
                   ) : (
                     <div class="y-select__no-options">
-                      {t('$yuyeon.noItems')}
+                      {slots['no-options']
+                        ? slots['no-options']()
+                        : t('$yuyeon.noItems')}
                     </div>
                   )}
                   {loadingAtEnd && searchLoading()}

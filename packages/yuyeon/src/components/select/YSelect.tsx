@@ -47,6 +47,7 @@ export const YSelect = defineComponent({
     menu: any;
     'menu-prepend': any;
     'menu-append': any;
+    'no-options': any;
     'dropdown-icon': any;
     item: {
       item: any;
