@@ -17,6 +17,10 @@ type VirtualFocusOptions = {
   idPrefix: string;
   hasCustomMenu: boolean;
   autocomplete: () => 'none' | 'list';
+  preserveOnAppend?: {
+    query: Readonly<Ref<string>>;
+    isSameItem: (previous: ListItem, item: ListItem) => boolean;
+  };
 };
 
 export function useVirtualFocus(options: VirtualFocusOptions) {
@@ -39,10 +43,25 @@ export function useVirtualFocus(options: VirtualFocusOptions) {
     return itemIndex < 0 ? undefined : `${listId}-${itemIndex}`;
   });
 
-  watch(navigableItems, () => {
-    activeIndex.value =
-      options.opened.value && navigableItems.value.length > 0 ? 0 : -1;
-  });
+  const { preserveOnAppend } = options;
+  watch(
+    [navigableItems, () => preserveOnAppend?.query.value],
+    ([items, query], [previousItems, previousQuery]) => {
+      if (
+        preserveOnAppend &&
+        query === previousQuery &&
+        previousItems.length > 0 &&
+        items.length >= previousItems.length &&
+        previousItems.every((item, index) =>
+          preserveOnAppend.isSameItem(item, items[index]),
+        )
+      ) {
+        return;
+      }
+
+      activeIndex.value = options.opened.value && items.length > 0 ? 0 : -1;
+    },
+  );
 
   watch(
     options.opened,

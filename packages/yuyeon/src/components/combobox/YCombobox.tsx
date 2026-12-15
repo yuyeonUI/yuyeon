@@ -15,7 +15,6 @@ import { useRender } from '@/composables/component';
 import { type ListItem } from '@/composables/list-items';
 import { useSelectItems } from '@/composables/select-items';
 import { useSelectMenu } from '@/composables/select-menu';
-import { useVirtualFocus } from '@/composables/virtual-focus';
 import { chooseProps, defineComponent } from '@/util/component';
 
 import { YChip } from '../chip';
@@ -43,6 +42,7 @@ export const YCombobox = defineComponent({
     'update:opened': (opened: boolean) => true,
     'update:search': (search: string) => true,
     'click:item': (item: any, event: MouseEvent) => true,
+    'load-more': () => true,
     change: (value: any, event?: Event, fieldInput?: YFieldInput) => true,
   },
   slots: Object as SlotsType<{
@@ -73,6 +73,7 @@ export const YCombobox = defineComponent({
     menu: any;
     'menu-prepend': any;
     'menu-append': any;
+    'no-options': any;
     'dropdown-icon': any;
     item: {
       item: any;
@@ -271,42 +272,39 @@ export const YCombobox = defineComponent({
       );
     });
 
-    const virtualFocus = useVirtualFocus({
-      items: visibleItems,
-      opened,
-      inputRef: fieldInputRef,
-      isNonSelectableItem,
-      idPrefix: 'y-combobox',
-      hasCustomMenu: !!slots.menu,
-      autocomplete: () => (props.readonly ? 'none' : 'list'),
-    });
-    const {
-      activeIndex,
-      activeItem,
-      listId,
-      openOrMoveActiveItem,
-      resetActiveItem,
-    } = virtualFocus;
-
     const selectMenu = useSelectMenu(props, slots, {
       items,
       selections,
       opened,
+      inputRef: fieldInputRef,
+      idPrefix: 'y-combobox',
+      autocomplete: () => (props.readonly ? 'none' : 'list'),
       visibleItems,
+      search: searchText,
       searchLoading: computed(() => !!props.searchLoading),
       activeOffset: computed(() => props.activeOffset),
-      focusedItem: activeItem,
+      scrollActiveItemOnKeyboardOnly: true,
+      loadMore: {
+        enabled: computed(() => !!props.hasMore),
+        request: () => emit('load-more'),
+      },
       isSelected,
       isNonSelectableItem,
       select: selectItem,
       contentClass: 'y-combobox__content',
-      listId,
-      getItemId: listId ? (_item, index) => `${listId}-${index}` : undefined,
       openOnClickBase: false,
       preserveFocusOnItemMousedown: true,
     });
 
-    const { menuRef, baseEl, onBlur, renderMenu } = selectMenu;
+    const {
+      menuRef,
+      baseEl,
+      onBlur,
+      navigateWithKeyboard,
+      renderMenu,
+      virtualFocus,
+    } = selectMenu;
+    const { activeIndex, activeItem, resetActiveItem } = virtualFocus;
 
     function selectItem(item: ListItem, event?: Event) {
       resetActiveItem();
@@ -321,6 +319,10 @@ export const YCombobox = defineComponent({
         searchDirty.value = false;
         lastSyncedSearch.value = item.text;
       }
+    }
+
+    function focus() {
+      fieldInputRef.value?.focus();
     }
 
     function onFocus() {
@@ -343,7 +345,7 @@ export const YCombobox = defineComponent({
     function onClick() {
       if (!props.disabled) {
         if (props.multiple) {
-          (fieldInputRef.value as any)?.focus?.();
+          focus();
         }
         opened.value = true;
       }
@@ -357,7 +359,7 @@ export const YCombobox = defineComponent({
     }
 
     function onClear(event?: Event) {
-      (fieldInputRef.value as any)?.focus?.();
+      focus();
       focused.value = true;
       searchDirty.value = true;
       lastSyncedSearch.value = null;
@@ -380,13 +382,12 @@ export const YCombobox = defineComponent({
         return;
 
       const value = model.value.filter(
-        (selection: ListItem) =>
-          !props.itemComparator(selection.value, item.value),
+        (selection: ListItem) => !props.itemComparator(item.value, selection.value),
       );
       model.value = value;
       resetActiveItem();
       emit('change', setOut(value), event, fieldInputRef.value);
-      (fieldInputRef.value as any)?.focus?.();
+      focus();
     }
 
     function onInput(event: Event) {
@@ -434,23 +435,18 @@ export const YCombobox = defineComponent({
         }
         return;
       }
-      if (event.key === 'ArrowDown') {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
-        openOrMoveActiveItem(1);
-        return;
-      }
-      if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        openOrMoveActiveItem(-1);
+        navigateWithKeyboard(event.key === 'ArrowDown' ? 1 : -1);
         return;
       }
       if (event.key === 'Escape' && opened.value) {
         event.preventDefault();
         opened.value = false;
         resetActiveItem();
-        search.value = props.multiple ? '' : displayText.value;
+        search.value = separateSearch.value ? '' : displayText.value;
         searchDirty.value = false;
-        lastSyncedSearch.value = props.multiple ? null : displayText.value;
+        lastSyncedSearch.value = separateSearch.value ? null : displayText.value;
         return;
       }
       if (event.key !== 'Enter') return;
@@ -630,6 +626,7 @@ export const YCombobox = defineComponent({
     });
 
     expose({
+      focus,
       fieldInputRef,
       focused,
       baseEl,
@@ -640,6 +637,7 @@ export const YCombobox = defineComponent({
     });
 
     return {
+      focus,
       fieldInputRef,
       model,
       selections,

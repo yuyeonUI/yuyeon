@@ -1,6 +1,6 @@
 {
   "name": "yuyeon",
-  "version": "0.4.1",
+  "version": "0.4.2-beta.8",
   "keywords": [
     "UI Library",
     "Vue"
@@ -18,10 +18,29 @@
     "types/"
   ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss",
+    "**/*.sass",
+    "**/*.vue",
+    "./lib/index.js",
+    "./lib/core.js",
+    "./lib/directives/index.js",
+    "./lib/directives/plate-wave/index.js",
+    "./dist/**"
+  ],
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
       "default": "./lib/index.js"
+    },
+    "./core": {
+      "types": "./types/core.d.ts",
+      "default": "./lib/core.js"
+    },
+    "./vite": {
+      "types": "./types/vite.d.ts",
+      "default": "./lib/vite.js"
     },
     "./styles/*": "./lib/styles/*",
     "./locales": {
@@ -36,8 +55,8 @@
       "module": "./lib/components/index.js"
     },
     "./components/*": {
-      "module": "./lib/components/*/*.js",
-      "types": "./types/components/*/*.d.ts"
+      "types": "./types/components/*.d.ts",
+      "default": "./lib/components/*.js"
     },
     "./directives": {
       "types": "./types/directives/index.d.ts",

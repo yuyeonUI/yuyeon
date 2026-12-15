@@ -24,7 +24,7 @@ function generateContext(
     if (!key.startsWith(LOCALE_PREFIX)) {
       return replaceParams(key, params);
     }
-    const path = key.replace(LOCALE_PREFIX, '');
+    const path = key.slice(LOCALE_PREFIX.length).replace(/^\./, '');
     const localeMessages = locale.value && messages.value[locale.value];
     const fallbackMessages =
       fallbackLocale.value && messages.value[fallbackLocale.value];

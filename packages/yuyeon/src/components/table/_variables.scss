@@ -1,0 +1,6 @@
+$table-cell-padding: 0 16px !default;
+$table-head-background: var(--y-theme-surface-variant, #dfe3eb) !default;
+$table-cell-border-bottom-color: rgba(
+  var(--y-theme-outline-rgb),
+  var(--y-theme-outline-opacity)
+) !default;

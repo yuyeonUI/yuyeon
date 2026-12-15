@@ -1,12 +1,8 @@
-$table-cell-padding: 0 16px !default;
-$table-head-background: var(--y-theme-surface-variant, #dfe3eb) !default;
-$table-cell-border-bottom-color: rgba(
-  var(--y-theme-outline-rgb),
-  var(--y-theme-outline-opacity)
-) !default;
+@forward './variables';
+@use './variables';
 
 .y-table {
-  --y-table-border-bottom-color: #{$table-cell-border-bottom-color};
+  --y-table-border-bottom-color: #{variables.$table-cell-border-bottom-color};
 
   display: flex;
   flex-direction: column;
@@ -37,11 +33,11 @@ $table-cell-border-bottom-color: rgba(
   }
 
   &--fixed-head.y-table &__container &__wrapper > table > thead {
-    background: $table-head-background;
+    background: variables.$table-head-background;
 
     > tr > th {
       z-index: 1;
-      background: $table-head-background;
+      background: variables.$table-head-background;
     }
   }
 
@@ -55,7 +51,7 @@ $table-cell-border-bottom-color: rgba(
         > tr {
           > th,
           > td {
-            padding: $table-cell-padding;
+            padding: variables.$table-cell-padding;
           }
         }
       }

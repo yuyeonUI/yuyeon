@@ -1,5 +1,3 @@
-/** biome-ignore-all lint/suspicious/useIterableCallbackReturn: <explanation> */
-
 // biome-ignore lint/suspicious/noShadowRestrictedNames: <explanation>
 export function hasOwnProperty(object: any, property: string) {
   if (object) {
@@ -11,7 +9,7 @@ export function hasOwnProperty(object: any, property: string) {
 export function getNestedValue(
   obj: any,
   path: (string | number)[],
-  fallback?: any
+  fallback?: any,
 ): any {
   const last = path.length - 1;
   let traversObj = obj;
@@ -32,10 +30,89 @@ export function getNestedValue(
     : traversObj[path[last]];
 }
 
+function resolveObjectPath(obj: unknown, key: string): string[] {
+  const nestedPath = /\.|\[(?:[^\[\]]*|(["'])(?:(?!\1)[^\\]|\\.)*?\1)\]/;
+  if (!nestedPath.test(key) || key in Object(obj)) {
+    return [key];
+  }
+
+  // Quoted bracket keys can contain dots and escaped characters.
+  const path = key.startsWith('.') ? [''] : [];
+  const segmentPattern =
+    /[^.\[\]]+|\[(?:(-?\d+(?:\.\d+)?)|(["'])((?:(?!\2)[^\\]|\\.)*?)\2)\]|(?=(?:\.|\[\])(?:\.|\[\]|$))/g;
+  for (const [segment, number, quote, quotedKey] of key.matchAll(
+    segmentPattern,
+  )) {
+    path.push(
+      quote ? quotedKey.replace(/\\(\\)?/g, '$1') : (number ?? segment),
+    );
+  }
+  return path;
+}
+
+export function setObjectValueByPath(
+  obj: unknown,
+  key: string,
+  value: unknown,
+) {
+  if (obj == null || (typeof obj !== 'object' && typeof obj !== 'function')) {
+    return;
+  }
+
+  const path = resolveObjectPath(obj, key);
+  if (
+    path.some((part) =>
+      ['__proto__', 'constructor', 'prototype'].includes(part),
+    )
+  ) {
+    return;
+  }
+
+  let target = obj as Record<string, unknown>;
+  for (const [index, part] of path.entries()) {
+    const nextPart = path[index + 1];
+    if (nextPart === undefined) {
+      target[part] = value;
+      return;
+    }
+
+    const child = Object.prototype.hasOwnProperty.call(target, part)
+      ? target[part]
+      : undefined;
+    if (
+      child == null ||
+      (typeof child !== 'object' && typeof child !== 'function')
+    ) {
+      const isIndex =
+        /^(0|[1-9]\d*)$/.test(nextPart) &&
+        Number(nextPart) < Number.MAX_SAFE_INTEGER;
+      target[part] = isIndex ? [] : {};
+    }
+    target = target[part] as Record<string, unknown>;
+  }
+}
+
+export function getObjectValueByPath(
+  obj: any,
+  path: string,
+  fallback?: any,
+): any {
+  if (obj == null || typeof path !== 'string') {
+    return fallback;
+  }
+
+  const keys = resolveObjectPath(obj, path);
+  if (!keys.length || keys.includes('__proto__')) {
+    return fallback;
+  }
+
+  return getNestedValue(obj, keys, fallback);
+}
+
 export function mergeDeep(
   source: Record<string, any> = {},
   overwrite: Record<string, any> = {},
-  arrayFn?: (source: unknown[], overwrite: unknown[]) => unknown[]
+  arrayFn?: (source: unknown[], overwrite: unknown[]) => unknown[],
 ) {
   const ret = { ...source };
   for (const key in overwrite) {
@@ -49,7 +126,7 @@ export function mergeDeep(
       }
     }
 
-    if (typeof sourceValue === "object" && typeof overwriteValue === "object") {
+    if (typeof sourceValue === 'object' && typeof overwriteValue === 'object') {
       ret[key] = mergeDeep(sourceValue, overwriteValue, arrayFn);
       continue;
     }
@@ -57,22 +134,6 @@ export function mergeDeep(
     ret[key] = overwriteValue;
   }
   return ret;
-}
-
-export function getObjectValueByPath(
-  obj: any,
-  path: string,
-  fallback?: any
-): any {
-  // credit: http://stackoverflow.com/questions/6491463/accessing-nested-javascript-objects-with-string-key#comment55278413_6491621
-  let traversPath = path;
-  if (obj == null || !traversPath || typeof traversPath !== "string") {
-    return fallback;
-  }
-  if (obj[traversPath] !== undefined) return obj[traversPath];
-  traversPath = traversPath.replace(/\[(\w+)\]/g, ".$1"); // convert indexes to properties
-  traversPath = traversPath.replace(/^\./, ""); // strip a leading dot
-  return getNestedValue(obj, traversPath.split("."), fallback);
 }
 
 export type SelectItemKey =
@@ -84,28 +145,28 @@ export type SelectItemKey =
 export function getPropertyFromItem(
   item: any,
   property: SelectItemKey,
-  fallback?: any
+  fallback?: any,
 ): any {
   if (property == null) return item === undefined ? fallback : item;
 
   if (item !== Object(item)) {
-    if (typeof property !== "function") return fallback;
+    if (typeof property !== 'function') return fallback;
 
     const value = property(item, fallback);
 
-    return typeof value === "undefined" ? fallback : value;
+    return typeof value === 'undefined' ? fallback : value;
   }
 
-  if (typeof property === "string")
+  if (typeof property === 'string')
     return getObjectValueByPath(item, property, fallback);
 
   if (Array.isArray(property)) return getNestedValue(item, property, fallback);
 
-  if (typeof property !== "function") return fallback;
+  if (typeof property !== 'function') return fallback;
 
   const value = property(item, fallback);
 
-  return typeof value === "undefined" ? fallback : value;
+  return typeof value === 'undefined' ? fallback : value;
 }
 
 export function clamp(value: number, min = 0, max = 1) {
@@ -135,18 +196,19 @@ export function deepEqual(a: any, b: any): boolean {
 
 export function isObject(obj: unknown) {
   const type = typeof obj;
-  return obj !== null && (type === "object" || type === "function");
+  return obj !== null && (type === 'object' || type === 'function');
 }
 
 export function isEmpty(target: any) {
-  return target == null || target?.trim() === "";
+  return target == null || target?.trim() === '';
 }
 
 export function omit<T extends object, U extends Extract<keyof T, string>>(
   obj: T,
-  excludes: U[]
+  excludes: U[],
 ): Omit<T, U> {
   const ret = { ...obj };
+  // biome-ignore lint/suspicious/useIterableCallbackReturn: <explanation>
   excludes.forEach((prop) => delete ret[prop]);
   return ret;
 }
@@ -155,9 +217,9 @@ export const noop = () => void 0;
 
 export function makeEventPromiseLike<T extends Event, P = any>(
   event: T,
-  promise: Promise<P>
+  promise: Promise<P>,
 ): T & Promise<P> {
-  const promiseMethods = ["then", "catch", "finally"] as const;
+  const promiseMethods = ['then', 'catch', 'finally'] as const;
 
   promiseMethods.forEach((method) => {
     Object.defineProperty(event, method, {

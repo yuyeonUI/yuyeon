@@ -1,0 +1,5 @@
+@use '../../styles/variables' as shared;
+
+$button-border-radius: shared.$border-radius-root !default;
+$button-before-opacity: 0.06 !default;
+$button-disabled-background: #d3d3d3 !default;

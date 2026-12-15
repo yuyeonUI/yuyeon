@@ -5,7 +5,6 @@ import { useRender } from '@/composables/component';
 import type { ListItem } from '@/composables/list-items';
 import { useSelectItems } from '@/composables/select-items';
 import { useSelectMenu } from '@/composables/select-menu';
-import { useVirtualFocus } from '@/composables/virtual-focus';
 import { chooseProps, defineComponent } from '@/util/component';
 
 import { YFieldInput } from '../field-input';
@@ -48,6 +47,7 @@ export const YSelect = defineComponent({
     menu: any;
     'menu-prepend': any;
     'menu-append': any;
+    'no-options': any;
     'dropdown-icon': any;
     item: {
       item: any;
@@ -94,19 +94,22 @@ export const YSelect = defineComponent({
       select,
     } = selectItems;
 
-    const virtualFocus = useVirtualFocus({
+    const selectMenu = useSelectMenu(props, slots, {
       items,
+      selections,
       opened,
       inputRef: fieldInputRef,
-      isNonSelectableItem,
       idPrefix: 'y-select',
-      hasCustomMenu: !!slots.menu,
       autocomplete: () => 'none',
+      isSelected,
+      isNonSelectableItem,
+      select: selectItem,
     });
+    const { menuRef, baseEl, onBlur: onMenuBlur, renderMenu, virtualFocus } =
+      selectMenu;
     const {
       activeIndex,
       activeItem,
-      listId,
       openOrMoveActiveItem,
       resetActiveItem,
       setActiveItem,
@@ -116,19 +119,6 @@ export const YSelect = defineComponent({
       setActiveItem(item);
       select(item, event);
     }
-
-    const selectMenu = useSelectMenu(props, slots, {
-      items,
-      selections,
-      opened,
-      focusedItem: activeItem,
-      isSelected,
-      isNonSelectableItem,
-      select: selectItem,
-      listId,
-      getItemId: listId ? (_item, index) => `${listId}-${index}` : undefined,
-    });
-    const { menuRef, baseEl, onBlur: onMenuBlur, renderMenu } = selectMenu;
 
     // Field
 

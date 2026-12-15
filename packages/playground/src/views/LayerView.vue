@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { mergeProps, ref, shallowRef } from 'vue';
 
+import ComboboxServerExample from './layer/ComboboxServerExample.vue';
+
 const noBaseMenu = shallowRef(false);
 const showDialog = shallowRef(false);
 const openDrawer = shallowRef(false);
@@ -522,6 +524,7 @@ function onClickOpenDrawer() {
               </y-combobox>
               <p class="mt-2">선택값: {{ customChipComboboxValue }}</p>
             </div>
+            <ComboboxServerExample class="combobox-example" />
           </y-card-body>
         </y-card>
       </section>

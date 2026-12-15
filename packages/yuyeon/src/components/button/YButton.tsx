@@ -19,6 +19,7 @@ import { Y_TOGGLE_BUTTON_KEY } from '../toggle-button';
  * Style
  */
 import './YButton.scss';
+import { toStyleSizeValue } from '@/util/ui';
 
 const NAME = 'y-button';
 
@@ -110,8 +111,7 @@ export const YButton = defineComponent({
     const classes = computed(() => {
       const { outlined, rounded, filled, small, icon } = props;
       return {
-        [`${NAME}--outlined`]:
-          variants.value.includes('outlined') || outlined,
+        [`${NAME}--outlined`]: variants.value.includes('outlined') || outlined,
         [`${NAME}--rounded`]: variants.value.includes('rounded') || rounded,
         [`${NAME}--filled`]: variants.value.includes('filled') || filled,
         [`${NAME}--tonal`]: variants.value.includes('tonal'),
@@ -137,7 +137,7 @@ export const YButton = defineComponent({
       return {
         [`--y-button__color`]: color,
         [`--y-button__text-color`]: textColor,
-        [`--y-button__size`]: props.size,
+        [`--y-button__size`]: toStyleSizeValue(props.size),
       };
     });
 

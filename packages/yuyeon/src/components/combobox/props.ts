@@ -21,6 +21,8 @@ export const pressYComboboxPropsOptions = propsFactory(
     search: String as PropType<string>,
     searchLoading: Boolean as PropType<boolean>,
     disableFilter: Boolean as PropType<boolean>,
+    /** Emit `load-more` when the default menu reaches the end. */
+    hasMore: Boolean as PropType<boolean>,
     /** Pixel spacing above the active item when it is scrolled into view. */
     activeOffset: {
       type: Number as PropType<number>,

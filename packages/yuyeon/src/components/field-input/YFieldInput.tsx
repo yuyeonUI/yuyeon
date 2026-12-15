@@ -332,6 +332,7 @@ export const YFieldInput = defineComponent({
 		));
 
 		return {
+			focus,
 			focused,
 			inValue,
 		};

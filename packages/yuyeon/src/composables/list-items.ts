@@ -72,7 +72,7 @@ export function refineListItem(
   };
 }
 
-export function useItems(props: ListItemProps) {
+export function useItems(props: ListItemProps, itemComparator = deepEqual) {
   const items = computed(() => refineListItems(props, props.items));
 
   function toRefineItems(values: any[]) {
@@ -80,9 +80,19 @@ export function useItems(props: ListItemProps) {
       .filter(
         (v) => v !== null || items.value.some((item) => item.value === null),
       )
-      .map((v) => {
-        const found = items.value.find((item) => deepEqual(v, item.value));
-        return found ?? refineListItem(props, v);
+      .map((value) => {
+        const item =
+          items.value.find((item) => itemComparator(item.value, value)) ??
+          refineListItem(props, value);
+        if (item.value === value) return item;
+
+        // Keep the value supplied by the model when matching an equivalent option.
+        return {
+          ...item,
+          value,
+          props: { ...item.props, value },
+          raw: props.returnItem ? value : item.raw,
+        };
       });
   }
 

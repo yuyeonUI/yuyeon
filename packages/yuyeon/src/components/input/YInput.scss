@@ -1,6 +1,5 @@
-@use '../../styles/variables';
-
-$input-border-radius: variables.$border-radius-root !default;
+@forward './variables';
+@use './variables';
 
 .y-input {
   font-size: 14px;
@@ -31,7 +30,7 @@ $input-border-radius: variables.$border-radius-root !default;
     position: relative;
     cursor: text;
     flex: 1 1 auto;
-    border-radius: $input-border-radius;
+    border-radius: variables.$input-border-radius;
     width: 100%;
   }
 
@@ -40,7 +39,7 @@ $input-border-radius: variables.$border-radius-root !default;
     inset: 0;
     border-bottom: 1px solid transparent;
     contain: paint;
-    border-radius: $input-border-radius;
+    border-radius: variables.$input-border-radius;
     outline: 0 solid rgba(0, 0, 0, 0);
     transition: 140ms ease;
   }
@@ -122,12 +121,6 @@ $input-border-radius: variables.$border-radius-root !default;
     margin-top: 10px;
     padding-right: 4px;
     align-self: flex-start;
-
-    > * {
-      width: 24px;
-      height: 24px;
-      user-select: none;
-    }
   }
 
   &__required-mark {

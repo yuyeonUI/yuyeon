@@ -1,10 +1,8 @@
-@use '../../styles/variables';
-
-$card__border-radius: variables.$border-radius-root !default;
-$card__padding: 24px;
+@forward './variables';
+@use './variables';
 
 .y-card {
-  --y-card__border-radius: #{$card__border-radius};
+  --y-card__border-radius: #{variables.$card__border-radius};
   --y-card__default-background: #ffffff;
   --y-card__background: var(
                   --y-theme-surface,
@@ -13,15 +11,15 @@ $card__padding: 24px;
   --y-card__outline-color: var(--y-theme-outline);
 
   background-color: var(--y-card__background);
-  border-radius: var(--y-card__border-radius, $card__border-radius);
+  border-radius: var(--y-card__border-radius, variables.$card__border-radius);
 
   &__header {
-    padding: $card__padding $card__padding 0;
+    padding: variables.$card__padding variables.$card__padding 0;
     display: flex;
   }
 
   &__body {
-    padding: 0 $card__padding;
+    padding: 0 variables.$card__padding;
     display: flex;
     flex-direction: column;
   }

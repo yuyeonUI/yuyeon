@@ -1,5 +1,5 @@
-$checkbox__color: var(--y-theme-primary);
-$checkbox__border-color: #a4a4a4;
+@forward './variables';
+@use './variables';
 
 .y-input--checkbox {
   --y-checkbox__color: var(--y-theme-primary-rgb);
@@ -31,7 +31,7 @@ $checkbox__border-color: #a4a4a4;
 
   .y-icon-checkbox__border-path {
     fill: rgba(var(--y-checkbox__color), 0);
-    stroke: rgba($checkbox__border-color, 0.8);
+    stroke: rgba(variables.$checkbox__border-color, 0.8);
     stroke-width: 2;
     transition: fill 200ms 180ms ease-in;
   }
@@ -77,8 +77,8 @@ $checkbox__border-color: #a4a4a4;
     }
 
     .y-icon-checkbox__border-path {
-      fill: rgba($checkbox__border-color, 0.8);
-      stroke: rgba($checkbox__border-color, 0.8);
+      fill: rgba(variables.$checkbox__border-color, 0.8);
+      stroke: rgba(variables.$checkbox__border-color, 0.8);
     }
   }
 }
