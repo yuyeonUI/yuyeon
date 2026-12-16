@@ -1,4 +1,4 @@
-import { mergeProps, type PropType, type SlotsType } from 'vue';
+import { computed, mergeProps, type PropType, ref, type SlotsType } from 'vue';
 
 import { pressItemsPropsOptions } from '@/abstract/items';
 import { useModelDuplex } from '@/composables/communication';
@@ -71,8 +71,11 @@ export const YDropdown = defineComponent({
     [k: ItemSlotPrefix]: ItemScopedProps;
   }>,
   emits: ['update:modelValue', 'click'],
-  setup(props, { slots, attrs, emit }) {
+  setup(props, { slots, attrs, emit, expose }) {
     const opened = useModelDuplex(props);
+    const menu = ref<typeof YMenu>();
+
+    expose({ baseEl: computed(() => menu.value?.baseEl) });
 
     function onClickItem(item: any) {
       opened.value = false;
@@ -88,6 +91,7 @@ export const YDropdown = defineComponent({
       return (
         <>
           <YMenu
+            ref={menu}
             {...menuProps}
             v-model={opened.value}
             content-classes={bindClasses([

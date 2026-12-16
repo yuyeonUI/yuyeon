@@ -5,8 +5,12 @@ import {
   getCurrentInstance,
   nextTick,
   type PropType,
+  type Ref,
   ref,
+  shallowRef,
+  triggerRef,
   watchEffect,
+  watchPostEffect,
 } from 'vue';
 
 import type { LiteralUnion, XYPoint } from '@/types';
@@ -27,6 +31,7 @@ interface BaseProps {
     | LiteralUnion<'parent' | 'cursor'>
     | Element
     | ComponentPublicInstance
+    | XYPoint
     | undefined;
 }
 
@@ -41,7 +46,7 @@ export const pressBasePropsOptions = propsFactory(
   'YLayer.base',
 );
 
-export function useBase(props: BaseProps) {
+export function useBase(props: BaseProps, active: Ref<boolean>) {
   const vm = getCurrentInstance()!;
 
   /**
@@ -50,7 +55,8 @@ export function useBase(props: BaseProps) {
   const base$ = ref();
   const baseSlot = ref();
   const baseEl = ref<Element>();
-  const cursorPoint = ref<[x: number, y: number]>();
+  const cursorPoint = ref<XYPoint>();
+  const pivotDomChanges = shallowRef();
 
   const baseFromSlotEl = computed(() => {
     const el = baseSlot.value?.[0]?.el;
@@ -71,7 +77,26 @@ export function useBase(props: BaseProps) {
     if (props.pivot === 'cursor' && cursorPoint.value) {
       return cursorPoint.value;
     }
-    return getBase(props.pivot, vm) || base.value;
+    pivotDomChanges.value;
+    return getPivot(props.pivot, vm) ?? base.value;
+  });
+
+  watchPostEffect((onCleanup) => {
+    const target = props.pivot;
+    if (!target || (typeof target !== 'string' && !('$el' in target))) return;
+
+    // Selectors and component roots can change without a new prop value.
+    const refreshPivot = () => triggerRef(pivotDomChanges);
+    refreshPivot();
+    if (!active.value) return;
+
+    const observer = new MutationObserver(refreshPivot);
+    observer.observe(document, {
+      childList: true,
+      subtree: true,
+      attributes: typeof target === 'string',
+    });
+    onCleanup(() => observer.disconnect());
   });
 
   watchEffect(
@@ -119,6 +144,18 @@ export function useBase(props: BaseProps) {
   };
 }
 
+function getPivot(target: BaseProps['pivot'], vm: ComponentInternalInstance) {
+  if (Array.isArray(target)) return target;
+
+  if (target && typeof target === 'object' && 'baseEl' in target) {
+    const baseEl = target.baseEl as Element | undefined;
+    if (baseEl?.nodeType === Node.ELEMENT_NODE) return baseEl;
+  }
+
+  const el = getBase(target, vm);
+  return el?.nodeType === Node.ELEMENT_NODE ? el : undefined;
+}
+
 function getBase(
   selector: BaseType,
   vm: ComponentInternalInstance,
@@ -128,16 +165,8 @@ function getBase(
   let ret: any;
 
   if (selector === 'parent') {
-    let el = vm?.proxy?.$el?.parentNode;
-    let parentEl = el;
-    while (el) {
-      if (el?.hasAttribute('data-base-parent')) {
-        parentEl = el;
-        break;
-      }
-      el = el.parentNode;
-    }
-    ret = parentEl;
+    const parent: Element | null | undefined = vm.proxy?.$el?.parentElement;
+    ret = parent?.closest('[data-base-parent]') ?? parent ?? undefined;
   }
   // Selector
   else if (typeof selector === 'string') {

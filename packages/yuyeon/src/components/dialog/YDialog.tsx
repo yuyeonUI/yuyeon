@@ -323,6 +323,7 @@ export const YDialog = defineComponent({
     return {
       active,
       layer: layer$,
+      baseEl: computed(() => layer$.value?.baseEl),
       classes,
       children,
       relayId,
