@@ -43,6 +43,10 @@
     .y-checkbox__slot {
       filter: grayscale(1);
       opacity: 0.4;
+
+      .y-icon-checkbox--disabled {
+        opacity: 1;
+      }
     }
   }
 }

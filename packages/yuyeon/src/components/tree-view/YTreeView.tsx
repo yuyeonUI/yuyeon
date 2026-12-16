@@ -1,6 +1,5 @@
 import {
   computed,
-  defineComponent,
   onMounted,
   type PropType,
   type Ref,
@@ -16,7 +15,7 @@ import type { CandidateKey } from '@/types';
 import { differenceBetween } from '@/util/array';
 import { isColorValue } from '@/util/color';
 import { deepEqual, getObjectValueByPath } from '@/util/common';
-import { chooseProps } from '@/util/component';
+import { chooseProps, defineComponent } from '@/util/component';
 import { debounce } from '@/util/debounce';
 
 import { YProgressBar } from '../progress-bar';

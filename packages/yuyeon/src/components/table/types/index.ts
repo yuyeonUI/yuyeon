@@ -41,6 +41,7 @@ export interface DataTableProvidePaginationData {
 }
 
 export interface DataTableProvideSelectionData {
+  checkboxIcon: ComputedRef<string | undefined>;
   toggleSelect: (item: SelectableItem) => void;
   select: (items: SelectableItem[], value: boolean) => void;
   selectAll: (value: boolean) => void;

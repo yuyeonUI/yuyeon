@@ -133,21 +133,15 @@ export type YSvgIcon = InstanceType<typeof YSvgIcon>;
 export const YUYEON_ICON_KEY: InjectionKey<Required<IconModuleOptions>> =
   Symbol.for('yuyeon.icon');
 
-export function createIconModule(options?: IconModuleOptions) {
-  return mergeDeep(
-    {
-      defaultSet: 'built',
-      sets: {
-        svg: {
-          component: YSvgIcon,
-        },
-      },
-      aliases: {
-        ...builtSet,
-      },
-    },
-    options,
-  ) as Required<IconModuleOptions>;
+export function createIconModule(
+  options?: IconModuleOptions,
+): Required<IconModuleOptions> {
+  // Each entry is a complete icon definition, including any Vue component.
+  return {
+    defaultSet: options?.defaultSet ?? 'built',
+    sets: { svg: { component: YSvgIcon }, ...options?.sets },
+    aliases: { ...builtSet, ...options?.aliases },
+  };
 }
 
 type IconInstance = {
@@ -191,20 +185,15 @@ export function useIcon(iconProp: Ref<IconValue | undefined>) {
         icon,
       };
     } else if (typeof icon !== 'string') {
-      const iconValue = unref(iconProp);
-      if (
-        iconValue &&
-        typeof iconValue === 'object' &&
-        'iconProps' in iconValue
-      ) {
-        icon = {
-          component:
-            'component' in icon ? icon.component : (icon as JSXComponent),
-          props:
-            'props' in icon
-              ? mergeDeep(icon.props, iconValue?.iconProps ?? {})
-              : iconValue.iconProps,
-        };
+      if (typeof iconMeta === 'object' && 'iconProps' in iconMeta) {
+        // Only a descriptor carries prop values. A Vue component declares props.
+        icon =
+          'component' in icon
+            ? {
+                component: icon.component,
+                props: mergeDeep(icon.props, iconMeta.iconProps),
+              }
+            : { component: icon as JSXComponent, props: iconMeta.iconProps };
       }
 
       return {
