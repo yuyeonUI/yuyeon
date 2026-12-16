@@ -20,7 +20,9 @@ import { getObjectValueByPath, getPropertyFromItem } from '@/util/common';
 import { defineComponent, propsFactory } from '@/util/component';
 
 import { YButton } from '../button';
-import { YIconCheckbox, YIconExpand } from '../icons';
+import { getCheckboxIcon } from '../checkbox/checkbox-icon';
+import { YIcon } from '../icon';
+import { YIconExpand } from '../icons';
 import { YPlate } from '../plate';
 import { YTextHighlighter } from '../text-highlighter/YTextHighlighter';
 import { YExpandVTransition } from '../transitions';
@@ -46,6 +48,7 @@ export const pressYTreeViewNodeProps = propsFactory(
       default: 'primary',
     },
     enableSelect: Boolean,
+    checkboxIcon: String,
     selectStrategy: {
       /**
        * cascade: only action descendent leaves
@@ -78,7 +81,6 @@ export const YTreeViewNode = defineComponent({
     YButton,
     YIconExpand,
     YPlate,
-    YIconCheckbox,
   },
   props: {
     item: {
@@ -327,7 +329,10 @@ export const YTreeViewNode = defineComponent({
         case 'Spacebar':
         case 'Enter': {
           const target = e.target as HTMLElement;
-          if (target.closest('button, [role="checkbox"]')) return;
+          if (
+            target.closest('button, input[type="checkbox"], [role="checkbox"]')
+          )
+            return;
 
           const isSpace = e.key !== 'Enter';
           e.preventDefault();
@@ -443,11 +448,13 @@ export const YTreeViewNode = defineComponent({
                 aria-checked={isChecked.value}
                 onClick={onClickSelect}
               >
-                <YIconCheckbox
-                  checked={isChecked.value}
-                  indeterminate={!selected.value && childrenSomeChecked.value}
-                  disabled={disabledSelect.value}
-                ></YIconCheckbox>
+                <YIcon
+                  icon={getCheckboxIcon(props.checkboxIcon, {
+                    checked: isChecked.value,
+                    indeterminate: !selected.value && childrenSomeChecked.value,
+                    disabled: disabledSelect.value,
+                  })}
+                />
               </div>
             )}
             {/* CONTENT */}

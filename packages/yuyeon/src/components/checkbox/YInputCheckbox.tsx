@@ -1,8 +1,9 @@
-import { type PropType, type SlotsType, h } from 'vue';
+import { ref, type SlotsType } from 'vue';
 
-import { defineComponent } from '@/util/component';
+import { defineComponent, getUid } from '@/util/component';
 
-import { YIconCheckbox } from '../icons/YIconCheckbox';
+import { YIcon } from '../icon';
+import { getCheckboxIcon } from './checkbox-icon';
 
 import './YInputCheckbox.scss';
 
@@ -11,115 +12,64 @@ export default defineComponent({
   slots: Object as SlotsType<{
     icon: { checked: boolean };
   }>,
-  components: { YIconCheckbox },
   props: {
-    id: String as PropType<string>,
-    value: Boolean as PropType<boolean>,
-    icon: String as PropType<string>,
+    id: String,
+    value: Boolean,
+    icon: String,
     color: {
-      type: String as PropType<string>,
-      default: () => 'primary',
+      type: String,
+      default: 'primary',
     },
-    disabled: Boolean as PropType<boolean>,
-    readonly: Boolean as PropType<boolean>,
+    disabled: Boolean,
+    readonly: Boolean,
   },
   emits: ['focus', 'blur', 'click'],
-  data() {
-    return {
-      counterId: this.$.uid.toString(),
-      checked: false,
-      focused: false,
-    };
-  },
-  computed: {
-    coloredClass() {
-      if (this.color.startsWith('#')) {
-        return undefined;
-      }
-      return `color--${this.color}`;
-    },
-    classes() {
-      const ret: Record<string, boolean> = {
-        'y-input': true,
-        'y-input--checkbox': true,
-        'y-input--active': this.checked,
-        'y-input--focused': this.focused,
-      };
-      if (this.coloredClass) {
-        ret[this.coloredClass] = true;
-      }
-      return ret;
-    },
-    inputId() {
-      let id = this.counterId;
-      if (this.id) {
-        id = this.id;
-      }
-      return `input-${id}`;
-    },
-    iconComponent() {
-      if (!this.icon) {
-        return YIconCheckbox;
-      }
-      return null;
-    },
-  },
-  methods: {
-    onFocus(e: FocusEvent) {
-      this.focused = true;
-      this.$emit('focus', e);
-    },
-    onBlur(e: FocusEvent) {
-      this.focused = false;
-      this.$emit('blur', e);
-    },
-    onClick(event: MouseEvent) {
-      this.$emit('click', event);
-    },
-  },
-  watch: {
-    value(neo: boolean) {
-      this.checked = neo;
-    },
-  },
-  created() {
-    this.checked = !!this.value;
-  },
-  render() {
-    const {
-      onClick,
-      classes,
-      inputId,
-      checked,
-      onFocus,
-      onBlur,
-      disabled,
-      readonly,
-      iconComponent,
-    } = this;
-    return (
-      <>
-        <div onClick={onClick} class={classes}>
+  setup(props, { emit, slots }) {
+    const counterId = getUid();
+    const focused = ref(false);
+
+    function onFocus(event: FocusEvent) {
+      focused.value = true;
+      emit('focus', event);
+    }
+
+    function onBlur(event: FocusEvent) {
+      focused.value = false;
+      emit('blur', event);
+    }
+
+    return () => {
+      const { value: checked, disabled, color } = props;
+      return (
+        <div
+          onClick={(event: MouseEvent) => emit('click', event)}
+          class={[
+            'y-input',
+            'y-input--checkbox',
+            {
+              'y-input--active': checked,
+              'y-input--focused': focused.value,
+              [`color--${color}`]: !color.startsWith('#'),
+            },
+          ]}
+        >
           <input
-            id={inputId}
+            id={`input-${props.id || counterId}`}
             aria-checked={checked}
-            role="checkbox"
             type="checkbox"
             checked={checked}
             onFocus={onFocus}
             onBlur={onBlur}
             disabled={disabled}
-            readonly={readonly}
+            readonly={props.readonly}
           />
-          {this.$slots.icon ? (
-            this.$slots.icon({ checked })
-          ) : iconComponent ? (
-            h(iconComponent)
+          {slots.icon ? (
+            slots.icon({ checked })
           ) : (
-            <YIconCheckbox></YIconCheckbox>
+            <YIcon icon={getCheckboxIcon(props.icon, { checked, disabled })} />
           )}
         </div>
-      </>
-    );
+      );
+    };
   },
 });

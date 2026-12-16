@@ -43,6 +43,7 @@ export interface DataTableSelectStrategy {
 export const pressDataTableSelectionProps = propsFactory(
   {
     enableSelect: Boolean,
+    checkboxIcon: String,
     selectStrategy: {
       type: [String, Object] as PropType<'single' | 'page' | 'all'>,
       default: 'page',
@@ -60,6 +61,7 @@ export const pressDataTableSelectionProps = propsFactory(
 );
 
 type DataTableSelectionProps = Pick<DataTableItemsProps, 'itemKey'> & {
+  checkboxIcon?: string;
   modelValue: readonly any[];
   selectStrategy: 'single' | 'page' | 'all';
   'onUpdate:modelValue': ((value: any[]) => void) | undefined;
@@ -208,6 +210,7 @@ export function provideSelection(
   });
 
   const data: DataTableProvideSelectionData = {
+    checkboxIcon: computed(() => props.checkboxIcon),
     toggleSelect,
     select,
     selectAll,

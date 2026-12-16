@@ -9,7 +9,8 @@ import { defineComponent, propsFactory } from '@/util/component';
 import { toStyleSizeValue } from '@/util/ui';
 
 import { YButton } from '../button/YButton';
-import { YIconCheckbox } from '../icons/YIconCheckbox';
+import { getCheckboxIcon } from '../checkbox/checkbox-icon';
+import { YIcon } from '../icon';
 import { YIconSort } from '../icons/YIconSort';
 import type { FixedPropType, InternalDataTableHeader } from './types';
 import type { YDataTableHeadSlots } from './types/slots';
@@ -43,8 +44,14 @@ export const YDataTableHead = defineComponent({
   },
   setup(props, { slots }) {
     const { toggleSort, sortBy, isSorted } = useSorting();
-    const { someSelected, allSelected, selectAll, showSelectAll, selectables } =
-      useSelection();
+    const {
+      checkboxIcon,
+      someSelected,
+      allSelected,
+      selectAll,
+      showSelectAll,
+      selectables,
+    } = useSelection();
     const { columns, headers } = useHeader();
 
     const getFixedStyles = (
@@ -155,11 +162,14 @@ export const YDataTableHead = defineComponent({
                         selectAll(!allSelected.value);
                       }}
                     >
-                      <YIconCheckbox
-                        checked={allSelected.value}
-                        indeterminate={!allSelected.value && someSelected.value}
-                        disabled={selectables.value.length < 1}
-                      ></YIconCheckbox>
+                      <YIcon
+                        icon={getCheckboxIcon(checkboxIcon.value, {
+                          checked: allSelected.value,
+                          indeterminate:
+                            !allSelected.value && someSelected.value,
+                          disabled: selectables.value.length < 1,
+                        })}
+                      />
                     </YButton>
                   ))
                 );

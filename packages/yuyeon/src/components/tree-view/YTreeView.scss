@@ -56,7 +56,8 @@
     margin-right: 4px;
     cursor: pointer;
 
-    > * {
+    > *,
+    > .y-icon > svg {
       width: 20px;
       height: 20px;
     }

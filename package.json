@@ -14,7 +14,7 @@
     "build-storybook": "storybook build"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.5",
+    "@biomejs/biome": "2.6.11",
     "@chromatic-com/storybook": "3.2.2",
     "@storybook/addon-essentials": "8.4.6",
     "@storybook/addon-interactions": "8.4.6",
@@ -29,9 +29,9 @@
     "@vue/compiler-sfc": "^3.4.31",
     "prettier": "^3.2.5",
     "sass": "^1.57.1",
-    "storybook": "8.4.6",
+    "storybook": "8.6.19",
     "typescript": "^5.4.2",
-    "vite": "^6.3.6",
+    "vite": "6.4.6",
     "vue": "^3.5.39"
   },
   "packageManager": "pnpm@10.33.3+sha512.a19744364a7e248b92657a4ca5973f9354d21caf982579674b1c539f32c7420c47138ad8b1254df07aba9bc782d9b3029e3db34d5dbff974326eb74dac8ff489"

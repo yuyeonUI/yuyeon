@@ -1,8 +1,8 @@
 import {
-  type MaybeRef,
   computed,
   getCurrentInstance,
   inject,
+  type MaybeRef,
   provide,
   ref,
   shallowRef,
@@ -15,7 +15,7 @@ import { injectSelf } from '@/util/component/inject-self';
 import { propIsDefined } from '@/util/component/props';
 
 import { YUYEON_DEFAULTS_KEY } from './share';
-import {
+import type {
   DefaultsModuleInstance,
   DefaultsOptions,
   ProvideDefaultsOptions,
