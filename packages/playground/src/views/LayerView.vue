@@ -387,12 +387,12 @@ function onClickOpenDrawer() {
               >
                 <template #item="{ selected, item, select }">
                   <div class="d-flex align-center">
-                    <YIconCheckbox
+                    <YIcon
                       class="mr-2"
-                      style="width: 20px; height: 20px"
-                      :checked="selected"
+                      :size="20"
+                      :icon="{ alias: '$checkbox', iconProps: { checked: selected } }"
                       @click="select"
-                    ></YIconCheckbox>
+                    />
                     {{ item.text }}
                   </div>
                 </template>

@@ -9,7 +9,8 @@ import { getPropertyFromItem } from '@/util/common';
 import { defineComponent } from '@/util/component';
 import { propsFactory } from '@/util/component';
 
-import { YIconCheckbox } from '../icons';
+import { getCheckboxIcon } from '../checkbox/checkbox-icon';
+import { YIcon } from '../icon';
 import { YDataTableCell } from './YDataTableCell';
 import { CellProps, DataTableItem, type FixedPropType } from './types';
 import type { YDataTableRowSlots } from './types/slots';
@@ -39,7 +40,7 @@ export const YDataTableRow = defineComponent({
   setup(props, { slots }) {
     const vm = getCurrentInstance();
     const { columns } = useHeader();
-    const { isSelected, toggleSelect } = useSelection();
+    const { checkboxIcon, isSelected, toggleSelect } = useSelection();
     const { isExpanded, toggleExpand } = useExpand();
 
     const selected = computed(() => props.item && isSelected(props.item));
@@ -183,10 +184,12 @@ export const YDataTableRow = defineComponent({
                                 if (item.selectable) toggleSelect(item);
                               }}
                             >
-                              <YIconCheckbox
-                                checked={isSelected(item)}
-                                disabled={!item.selectable}
-                              ></YIconCheckbox>
+                              <YIcon
+                                icon={getCheckboxIcon(checkboxIcon.value, {
+                                  checked: isSelected(item),
+                                  disabled: !item.selectable,
+                                })}
+                              />
                             </YButton>
                           )
                         );

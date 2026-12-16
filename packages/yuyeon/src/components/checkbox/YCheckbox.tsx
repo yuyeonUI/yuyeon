@@ -1,5 +1,6 @@
 import {
   computed,
+  getCurrentInstance,
   type PropType,
   ref,
   type SlotsType,
@@ -8,7 +9,7 @@ import {
 } from 'vue';
 
 import { useRender } from '@/composables/component';
-import { defineComponent, getUid } from '@/util/component';
+import { defineComponent, getUid, propIsDefined } from '@/util/component';
 
 import YInputCheckbox from './YInputCheckbox';
 
@@ -29,6 +30,7 @@ export const YCheckbox = defineComponent({
     value: [String, Number, Object] as PropType<any>,
     label: String as PropType<string>,
     reverse: Boolean as PropType<boolean>,
+    checkboxIcon: String,
     icon: {
       type: [Object, String] as PropType<
         { checked?: string; unchecked?: string } | string
@@ -42,6 +44,7 @@ export const YCheckbox = defineComponent({
     readonly: Boolean as PropType<boolean>,
   },
   setup(props, { emit, slots }) {
+    const vm = getCurrentInstance()!;
     const focused = ref(false);
     const checked = ref(false);
     const counterId = (getUid() ?? '').toString();
@@ -90,10 +93,10 @@ export const YCheckbox = defineComponent({
     });
 
     const computedIcon = computed<string | undefined>(() => {
-      if (typeof props.icon === 'string') {
-        return props.icon;
-      }
-      return undefined;
+      const { icon, checkboxIcon } = props;
+      if (propIsDefined(vm.vnode, 'checkboxIcon')) return checkboxIcon;
+      if (typeof icon === 'string') return icon;
+      return (checked.value ? icon?.checked : icon?.unchecked) ?? checkboxIcon;
     });
 
     const isMultipleInput = computed<boolean>(() => {
@@ -154,12 +157,8 @@ export const YCheckbox = defineComponent({
               color={props.color}
               disabled={props.disabled}
               readonly={props.readonly}
-            >
-              {slots.icon && {
-                icon: (slotProps: { checked: boolean }) =>
-                  slots.icon?.(slotProps),
-              }}
-            </YInputCheckbox>
+              v-slots={{ icon: slots.icon }}
+            />
             {/** biome-ignore lint/a11y/useKeyWithClickEvents: <explanation> */}
             <label
               onClick={withModifiers(() => {}, ['stop'])}
