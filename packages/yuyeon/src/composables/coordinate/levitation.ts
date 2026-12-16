@@ -94,8 +94,10 @@ export function applyLevitation(
 
       if (oldContentEl) resizeObserver.unobserve(oldContentEl);
       if (neoContentEl) resizeObserver.observe(neoContentEl);
+
+      if (neoPivotEl && neoContentEl) updateCoordinate();
     },
-    { immediate: true },
+    { immediate: true, flush: 'post' },
   );
 
   onScopeDispose(() => {

@@ -134,6 +134,7 @@ export const YSnackbar = defineComponent({
   },
   setup(props, { emit, slots }) {
     const active = useModelDuplex(props);
+    const layer = ref<typeof YLayer>();
     const hover = ref(false);
     const duration = toRef(props, 'duration');
 
@@ -290,6 +291,8 @@ export const YSnackbar = defineComponent({
 
     return {
       active,
+      layer,
+      baseEl: computed(() => layer.value?.baseEl),
       hover,
       classes,
       computedContentClasses,

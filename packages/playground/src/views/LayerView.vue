@@ -116,6 +116,13 @@ function onClickOpenDrawer() {
                   <y-card-footer></y-card-footer>
                 </y-card>
               </y-menu>
+              <!-- pivot, parent -->
+              <y-button>
+                Parent pivot Tooltip
+                <y-tooltip :model-value="true" pivot="parent" position="top" align="center" :open-on-click="false" :open-on-hover="false">
+                  Base difference no event el
+                </y-tooltip>
+              </y-button>
               <!-- select blank -->
               <y-select></y-select>
               <!-- drawer -->

@@ -191,7 +191,7 @@ export const YLayer = defineComponent({
     const { dimensionStyles } = useDimension(props);
     // base -> layerGroup -> activeStack -> activeEvent;
     const { base, base$, baseEl, baseSlot, baseFromSlotEl, pivot } =
-      useBase(props);
+      useBase(props, active);
     const { layerGroup, layerGroupState, getActiveLayers } =
       useLayerGroup(props);
     const { children, parent, relayId, handleOutsideClick } = useActiveStack(
