@@ -14,6 +14,10 @@ const items = computed(() => {
       to: { name: 'Layer' },
     },
     {
+      text: 'Scroll Lock',
+      to: { name: 'ScrollLock' },
+    },
+    {
       text: 'DataTable',
       to: '/data-table',
     },

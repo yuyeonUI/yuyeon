@@ -48,6 +48,11 @@ const routes: Array<RouteRecordRaw> = [
     path: "/layer",
     component: () => import("@/views/LayerView.vue"),
   },
+  {
+    name: "ScrollLock",
+    path: "/scroll-lock",
+    component: () => import("@/views/ScrollLock.vue"),
+  },
 ];
 
 const router = createRouter({

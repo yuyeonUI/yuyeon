@@ -43,6 +43,7 @@ import {
 
 import { pressBasePropsOptions, useBase } from './base';
 import { BASE_Z_INDEX } from './relay-stack';
+import { useDocumentScrollLock } from './scroll-lock';
 import {
   pressScrollStrategyProps,
   useScrollStrategies,
@@ -114,6 +115,7 @@ export const pressYLayerProps = propsFactory(
       type: [Number, String] as PropType<number | string>,
     },
     contained: Boolean,
+    scrollLock: Boolean,
     layerGroup: [String, Object] as PropType<string | Element>,
     ...pressActiveEventProps(),
     ...pressThemePropsOptions(),
@@ -242,6 +244,9 @@ export const YLayer = defineComponent({
       baseEl: base,
       updateCoordinate,
     });
+    useDocumentScrollLock(
+      () => active.value && props.scrollLock && !disabled.value,
+    );
 
     watch(active, (neo) => {
       if (!neo) {

@@ -54,6 +54,7 @@ export const pressYDrawerPropsOptions = propsFactory(
         closeClickScrim: true,
         openOnClick: true,
         coordinateStrategy: 'arrangement' as const,
+        scrollLock: true,
         scrollStrategy: null,
         position: 'right' as const,
       }),
