@@ -54,7 +54,7 @@ export const pressYInputPropsOptions = propsFactory(
     // validate
     ...pressValidationPropsOptions(),
     ...pressFocusPropsOptions(),
-    extended: Object as PropType<any>,
+    extended: Object as PropType<object>,
   },
   'YInput',
 );
@@ -101,7 +101,7 @@ export const YInput = defineComponent({
       errors: any[];
     };
   }>,
-  setup(props, { slots, attrs, expose, emit }) {
+  setup(props, { slots, expose, emit }) {
     const UID = getUid();
     const { themeClasses } = useLocalTheme(props);
     const {
@@ -369,6 +369,8 @@ export const YInput = defineComponent({
       whenBlur,
       createLabel,
       invokeValidators,
+      validate: invokeValidators,
+      resetError,
     };
   },
 });
