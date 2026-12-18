@@ -136,7 +136,7 @@
     "vue-tsc": "^2.2.12"
   },
   "peerDependencies": {
-    "vue": "^3.3.0",
+    "vue": "^3.5.0",
     "vue-i18n": ">=9.0.0"
   },
   "peerDependenciesMeta": {
